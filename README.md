@@ -2,7 +2,7 @@
 
 ShopEase is a modern, responsive e-commerce web application built with **Next.js, TypeScript, Tailwind CSS, and Supabase**. It provides a smooth online shopping experience with product discovery, shopping cart management, wishlist functionality, user authentication, and checkout.
 
-🌐 **Live Demo:** [View ShopEase](https://YOUR-VERCEL-URL.vercel.app)
+🌐 **Live Demo:** [View ShopEase](https://ecommerce-app-silk-gamma.vercel.app/)
 
 📂 **GitHub Repository:** [Ecommerce-app](https://github.com/Ruqsanakhanum/Ecommerce-app)
 
