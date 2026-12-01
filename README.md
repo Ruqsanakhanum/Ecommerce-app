@@ -234,5 +234,20 @@ Frontend Developer
 ---
 
 ⭐ If you find this project useful, feel free to explore the repository!
-![Homepage](screenshots/homepage.png)
+## 📸 Screenshots
+
+### Homepage
+![Homepage](screenshots/Homepage.png)
+
+### Products Page
+![Products Page](screenshots/Products%20page.png)
+
+### Product Details
+![Product Details](screenshots/Product%20details.png)
+
+### Shopping Cart
+![Shopping Cart](screenshots/Shopping%20cart.png)
+
+### Checkout
+![Checkout](screenshots/Checkout.png)
 
