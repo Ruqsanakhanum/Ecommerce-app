@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Eye, EyeOff, KeyRound } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { createClient } from "../../utils/supabase/client";
+import { createPasswordRecoveryClient } from "../../utils/supabase/client";
 
 const resetPasswordSchema = z
   .object({
@@ -28,7 +28,8 @@ type Feedback = {
 };
 
 export default function ResetPasswordPage() {
-  const [supabase] = useState(createClient);
+  const [supabase] = useState(createPasswordRecoveryClient);
+  const recoveryVerification = useRef<Promise<boolean> | null>(null);
   const [hasSession, setHasSession] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -53,43 +54,59 @@ export default function ResetPasswordPage() {
     } = supabase.auth.onAuthStateChange((event, session) => {
       if (!isMounted) return;
 
-      if (event === "PASSWORD_RECOVERY" || session) {
+      if (
+        event === "PASSWORD_RECOVERY" ||
+        event === "SIGNED_IN" ||
+        session
+      ) {
         setHasSession(true);
         setIsLoading(false);
       }
     });
 
-    const checkSession = async () => {
-      try {
+    if (!recoveryVerification.current) {
+      recoveryVerification.current = (async () => {
+        const params = new URLSearchParams(window.location.search);
+        const code = params.get("code");
+
+        if (code) {
+          const { error } = await supabase.auth.exchangeCodeForSession(code);
+
+          if (error) throw error;
+
+          window.history.replaceState(
+            {},
+            document.title,
+            window.location.pathname
+          );
+        }
+
         const {
           data: { session },
           error,
         } = await supabase.auth.getSession();
 
-        if (error) {
-          if (isMounted) {
-            setMessage({
-              type: "error",
-              text: "Unable to verify this reset link. Request a new one and try again.",
-            });
-          }
-          return;
-        }
+        if (error) throw error;
 
-        if (isMounted && session) setHasSession(true);
-      } catch {
+        return Boolean(session);
+      })();
+    }
+
+    recoveryVerification.current
+      .then((sessionIsValid) => {
+        if (isMounted) setHasSession(sessionIsValid);
+      })
+      .catch(() => {
         if (isMounted) {
           setMessage({
             type: "error",
             text: "Unable to verify this reset link. Request a new one and try again.",
           });
         }
-      } finally {
+      })
+      .finally(() => {
         if (isMounted) setIsLoading(false);
-      }
-    };
-
-    void checkSession();
+      });
 
     return () => {
       isMounted = false;
